@@ -1,0 +1,28 @@
+name: Compilar ZOFIA PS4 PKG
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ps4:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Descomprimir ZOFIA en romfs/project
+        run: |
+          rm -rf romfs/project
+          mkdir -p romfs/project
+          unzip -o ZOFIA_ConExtensiones_PS4.sb3 -d romfs/project
+
+      - name: Compilar .pkg de PS4
+        run: |
+          mkdir -p salida_pkg
+          docker build -f docker/Dockerfile.ps4 --target exporter -o ./salida_pkg .
+
+      - name: Guardar archivo .pkg
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZOFIA-PS4-PKG
+          path: salida_pkg/**
